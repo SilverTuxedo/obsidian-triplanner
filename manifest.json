@@ -1,7 +1,7 @@
 {
 	"id": "obsidian-triplanner",
 	"name": "Triplanner",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"minAppVersion": "0.15.0",
 	"description": "Helps you plan trips in Obsidian",
 	"author": "Tal Marian",
