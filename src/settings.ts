@@ -5,6 +5,7 @@ export type AiProvider = "gemini";
 
 export interface VacationMapSettings {
   googleApiKey: string;
+  useGooglePlacesApi: boolean;
   defaultMapZoom: number;
   embedHeight: number;
   aiEnabled: boolean;
@@ -16,6 +17,7 @@ export interface VacationMapSettings {
 
 export const DEFAULT_SETTINGS: VacationMapSettings = {
   googleApiKey: "",
+  useGooglePlacesApi: false,
   defaultMapZoom: 10,
   embedHeight: 300,
   aiEnabled: false,
@@ -40,12 +42,22 @@ export class VacationMapSettingTab extends PluginSettingTab {
 
         new Setting(containerEl)
             .setName('Google Geocoding API key')
-            .setDesc('Get one at console.cloud.google.com — enable the Geocoding API')
+            .setDesc('Get one at console.cloud.google.com — enable Geocoding API (or Places API if enabled below)')
             .addText(text => text
                 .setPlaceholder('AIza...')
                 .setValue(this.plugin.settings.googleApiKey)
                 .onChange(async (value) => {
                     this.plugin.settings.googleApiKey = value;
+                    await this.plugin.saveSettings();
+                }));
+
+        new Setting(containerEl)
+            .setName("Use Google Places API")
+            .setDesc("When enabled, location lookup uses Places API instead of Geocoding API.")
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.useGooglePlacesApi)
+                .onChange(async (value) => {
+                    this.plugin.settings.useGooglePlacesApi = value;
                     await this.plugin.saveSettings();
                 }));
 

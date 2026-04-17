@@ -247,6 +247,14 @@ export default class VacationMapPlugin extends Plugin {
     }
 
     async geocode(locationName: string): Promise<{ lat: number; lng: number }> {
+        if (this.settings.useGooglePlacesApi) {
+            return this.geocodeWithPlacesApi(locationName);
+        }
+
+        return this.geocodeWithGeocodingApi(locationName);
+    }
+
+    async geocodeWithGeocodingApi(locationName: string): Promise<{ lat: number; lng: number }> {
         const url =
             `https://maps.googleapis.com/maps/api/geocode/json` +
             `?address=${encodeURIComponent(locationName)}` +
@@ -259,6 +267,28 @@ export default class VacationMapPlugin extends Plugin {
         }
 
         const location = res.json.results[0].geometry.location;
+        return { lat: location.lat, lng: location.lng };
+    }
+
+    async geocodeWithPlacesApi(locationName: string): Promise<{ lat: number; lng: number }> {
+        const url =
+            `https://maps.googleapis.com/maps/api/place/findplacefromtext/json` +
+            `?input=${encodeURIComponent(locationName)}` +
+            `&inputtype=textquery` +
+            `&fields=geometry` +
+            `&key=${this.settings.googleApiKey}`;
+
+        const res = await requestUrl({ url });
+
+        if (res.json.status !== "OK") {
+            throw new Error(res.json.status); // e.g. ZERO_RESULTS, REQUEST_DENIED
+        }
+
+        const location = res.json.candidates?.[0]?.geometry?.location;
+        if (!location || typeof location.lat !== "number" || typeof location.lng !== "number") {
+            throw new Error("NO_GEOMETRY");
+        }
+
         return { lat: location.lat, lng: location.lng };
     }
 
